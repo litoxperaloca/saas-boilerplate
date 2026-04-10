@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Bot, Rocket } from 'lucide-react';
 import { getDictionary } from '@/lib/i18n';
 import { useSitePreferences } from '@/hooks/use-site-preferences';
+import { featureFlags } from '@/lib/feature-flags';
 import {
   Badge,
   BarChart,
@@ -50,6 +51,14 @@ export default function UiKitPage() {
   const [tableTo, setTableTo] = useState('');
   const [tablePage, setTablePage] = useState(1);
   const [tablePageSize, setTablePageSize] = useState(5);
+
+  if (!featureFlags.enableUiKit) {
+    return (
+      <div className="text-sm text-[var(--text-secondary)]">
+        Feature disabled by flag: NEXT_PUBLIC_FEATURE_UI_KIT
+      </div>
+    );
+  }
   const trendData = [
     { label: 'Mon', value: 4 },
     { label: 'Tue', value: 7 },

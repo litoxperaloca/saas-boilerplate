@@ -1,0 +1,20 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": { "value": "eastus" },
+    "acrName": { "value": "saastemplateacr" },
+    "logAnalyticsName": { "value": "law-saas-template" },
+    "containerAppsEnvName": { "value": "cae-saas-template" },
+    "containerAppName": { "value": "saas-template-app" },
+    "containerImage": { "value": "saastemplateacr.azurecr.io/saas-boilerplate:latest" },
+    "registryServer": { "value": "saastemplateacr.azurecr.io" },
+    "registryUsername": { "value": "saastemplateacr" },
+    "registryPassword": { "value": "<set-at-deploy-time>" },
+    "targetPort": { "value": 3000 },
+    "cpu": { "value": "0.5" },
+    "memory": { "value": "1.0Gi" },
+    "minReplicas": { "value": 0 },
+    "maxReplicas": { "value": 2 }
+  }
+}

@@ -64,6 +64,10 @@ flowchart TD
 - `.github/workflows/ci.yml`: CI checks
 - `scripts/ops/*.sh`: automation scripts for Ubuntu 24 operators/agents
 - `docs/FRONTEND_COMPONENTS.md`: reusable UI/KPI/chart component reference
+- `docs/REPO_CONTRACT.md`: mandatory engineering constraints
+- `agent-manifest.json`: machine-readable capability + check manifest
+- `openapi/openapi.json`: API source of truth
+- `types/openapi.ts`: generated API types
 
 ## 4. Core Modules (Technical Details)
 
@@ -279,6 +283,11 @@ bash deploy.sh
 
 ## 9. API Contracts (Quick Reference)
 
+- OpenAPI source: `openapi/openapi.json`
+- Generated API types: `types/openapi.ts`
+- Regeneration command: `npm run openapi:types`
+- API contract guide: `docs/API_CONTRACT.md`
+
 - `GET /api/foundry/deployments?refresh=true|false`
 - `GET /api/foundry/agents`
 - `POST /api/foundry/chat`
@@ -294,11 +303,14 @@ Recommended sequence:
 
 1. Read this playbook and `.env.example`
 2. Verify dependencies with `scripts/ops/check-prereqs.sh`
-3. Add new feature module in `lib/<feature>` + `app/api/<feature>/route.ts`
-4. Reuse `azureOpenAiFoundryService` for LLM calls
-5. Reuse `AgentInterface` or copy it as a pattern for new UI modules
-6. Add dictionary keys in `lib/i18n.ts` for visible labels
-7. Run `npm run lint && npm run typecheck && npm run test && npm run build`
+3. Scaffold feature baseline:
+   - `bash scripts/scaffold-feature.sh --name <feature> --with-api true --with-ui true --with-tests true`
+4. Add new feature module in `lib/<feature>` + `app/api/<feature>/route.ts`
+5. Update `openapi/openapi.json` and run `npm run openapi:types`
+6. Reuse `azureOpenAiFoundryService` for LLM calls
+7. Reuse `AgentInterface` or copy it as a pattern for new UI modules
+8. Add dictionary keys in `lib/i18n.ts` for visible labels
+9. Run CI-equivalent local checks
 
 ## 11. CI and Quality Gates
 
@@ -310,12 +322,44 @@ CI workflow (`.github/workflows/ci.yml`) runs:
 4. `npm run typecheck`
 5. `npm run test`
 6. `npm run deps:check`
-7. `npm run build`
+7. `npm run openapi:types` + generated type diff check
+8. `npm run security:scan`
+9. `npm audit --audit-level=high`
+10. `npm run evals:run`
+11. `npm run build`
+12. `npm run smoke:test` (runtime)
 
-Agents should run the same sequence before proposing release/deploy.
+Additional security workflow (`.github/workflows/security.yml`) runs gitleaks.
 
-## 12. Troubleshooting
+## 12. Infrastructure and Operations
 
+- Infra IaC:
+  - Bicep: `infra/bicep/main.bicep`
+  - Deploy script: `scripts/ops/deploy-infra.sh`
+  - Guide: `docs/INFRA_AZURE.md`
+- DB production baseline:
+  - guide: `docs/DB_PRODUCTION_BASELINE.md`
+  - seed: `npm run db:seed`
+  - backup: `bash scripts/db/backup.sh`
+  - restore: `bash scripts/db/restore.sh <file>`
+- PromptOps/EvalOps:
+  - guide: `docs/PROMPTOPS_EVALOPS.md`
+  - prompt assets: `prompts/system/*`
+  - eval dataset: `evals/datasets/agent-smoke.jsonl`
+  - runner: `npm run evals:run`
+
+## 13. Troubleshooting
+
+- `Invalid request` + `issues` payload:
+  - request failed schema validation (`lib/api/schemas.ts`)
+- `Rate limit exceeded`:
+  - caller exceeded in-memory limiter window
+- OpenAPI types mismatch in CI:
+  - run `npm run openapi:types` and commit `types/openapi.ts`
+- security scan failures:
+  - remove hardcoded tokens/secrets from tracked files
+- missing request IDs in logs:
+  - verify middleware and `jsonWithContext` usage in routes
 - `Deployment "... not found"`:
   - verify `az login`, subscription, and `FOUNDRY_*` settings
 - `No API key ... and no AAD token available`:
@@ -327,14 +371,17 @@ Agents should run the same sequence before proposing release/deploy.
 - Prisma DB errors:
   - verify `DATABASE_URL` and run `npm run db:push`
 
-## 13. Minimal Agent Runbook
+## 14. Minimal Agent Runbook
 
 For a fresh derived project:
 
 1. `bash scripts/ops/replicate-template.sh --target-dir <new-dir> --init-git true`
 2. `bash scripts/ops/configure-env.sh --env-file <new-dir>/.env.local ...`
 3. `bash scripts/ops/bootstrap-local.sh --run-quality true`
-4. Build feature
-5. `bash scripts/ops/deploy-all.sh`
+4. `bash scripts/scaffold-feature.sh --name <feature> --with-api true --with-ui true --with-tests true`
+5. Build feature
+6. `npm run openapi:types`
+7. `bash scripts/ops/deploy-infra.sh`
+8. `bash scripts/ops/deploy-all.sh`
 
-This sequence is the fastest path from template copy to deployed container.
+This sequence is the fastest path from template copy to deployed container with guardrails.

@@ -1,0 +1,32 @@
+{
+  "name": "saas-boilerplate-ai-base",
+  "version": "1.0.0",
+  "contract": "docs/REPO_CONTRACT.md",
+  "roadmap": "docs/AI_BASE_ROADMAP.md",
+  "capabilities": {
+    "api_generation": true,
+    "frontend_generation": true,
+    "foundry_integration": true,
+    "iac_azure": true,
+    "promptops_evalops": true
+  },
+  "required_checks": [
+    "lint",
+    "typecheck",
+    "test",
+    "deps:check",
+    "build",
+    "security:scan",
+    "evals:run"
+  ],
+  "scaffold_commands": [
+    "bash scripts/scaffold-feature.sh --name <feature> --with-api true --with-ui true --with-tests true"
+  ],
+  "docs_index": [
+    "README.md",
+    "docs/AGENT_PLAYBOOK.md",
+    "docs/FRONTEND_COMPONENTS.md",
+    "docs/REPO_CONTRACT.md",
+    "docs/AI_BASE_ROADMAP.md"
+  ]
+}

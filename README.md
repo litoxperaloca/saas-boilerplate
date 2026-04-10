@@ -7,8 +7,17 @@ Reusable SaaS starter built with Next.js App Router, Prisma, JWT auth, Zustand, 
 For full architecture, module-level technical notes, ops automation, and Azure container deployment:
 
 - `docs/AGENT_PLAYBOOK.md`
+- `docs/REPO_CONTRACT.md`
+- `docs/AI_BASE_ROADMAP.md`
 
 This is the recommended entrypoint for AI agents using this repo as a base template.
+
+## API contract
+
+- OpenAPI source: `openapi/openapi.json`
+- Generated API types: `types/openapi.ts`
+- Regenerate types: `npm run openapi:types`
+- Guide: `docs/API_CONTRACT.md`
 
 ## Quick start
 
@@ -89,7 +98,14 @@ See `.env.example` for all `FOUNDRY_*` and `NEXT_PUBLIC_AGENT_*` variables.
 - `npm run typecheck` - run TypeScript checks
 - `npm run test` - run tests
 - `npm run db:push` - sync Prisma schema
+- `npm run db:migrate` - create/apply local migrations
+- `npm run db:deploy` - deploy migrations (CI/CD)
+- `npm run db:seed` - seed baseline tenant/admin
 - `npm run deps:check` - detect unused runtime dependencies
+- `npm run security:scan` - local secret/static pattern scan
+- `npm run smoke:test` - runtime smoke checks
+- `npm run evals:run` - prompt/eval baseline checks
+- `npm run openapi:types` - regenerate API contract types
 
 ## Ubuntu 24 ops scripts (agent-friendly)
 
@@ -103,8 +119,24 @@ The repository now includes reusable automation scripts under `scripts/ops`:
 - `push-acr.sh` - push image to Azure Container Registry
 - `deploy-aca.sh` - deploy/update Azure Container Apps
 - `deploy-all.sh` - full end-to-end flow (checks -> build -> push -> deploy)
+- `deploy-infra.sh` - provision baseline Azure infra from Bicep
 
 The root `deploy.sh` script is now a wrapper for `scripts/ops/deploy-all.sh`.
+
+## Scaffolding for AI-generated features
+
+- Script: `scripts/scaffold-feature.sh`
+- Example:
+  - `bash scripts/scaffold-feature.sh --name reports --with-api true --with-ui true --with-tests true`
+
+This scaffolds:
+
+- `app/api/<feature>/route.ts`
+- `app/dashboard/<feature>/page.tsx`
+- `lib/<feature>/service.ts`
+- `lib/i18n/features/<feature>.ts`
+- `tests/scaffolded/<feature>.test.ts`
+- `docs/features/<feature>.md`
 
 ## Reusable frontend components
 
@@ -131,3 +163,10 @@ A reusable UI layer is now available in `components/ui`:
 
 These are already integrated in login/register/dashboard pages and in `dashboard/ui-kit`.
 Component API quick guide: `docs/FRONTEND_COMPONENTS.md`.
+
+## Additional baseline docs
+
+- Infra: `docs/INFRA_AZURE.md`
+- DB production baseline: `docs/DB_PRODUCTION_BASELINE.md`
+- PromptOps/EvalOps: `docs/PROMPTOPS_EVALOPS.md`
+- Scaffolding guide: `docs/SCAFFOLDING.md`

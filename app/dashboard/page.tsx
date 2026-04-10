@@ -67,10 +67,6 @@ export default function Dashboard() {
     fetchPosts();
   }, []);
 
-  if (loading) {
-    return <div className="text-[var(--text-secondary)]">{t.dashboard.loadingPosts}</div>;
-  }
-
   const now = new Date();
   const currentMonthStart = monthStart(now);
   const previousMonthStart = monthStart(new Date(now.getFullYear(), now.getMonth() - 1, 1));
@@ -210,6 +206,10 @@ export default function Dashboard() {
   ];
 
   const totalLast7Days = dailySeries.reduce((acc, item) => acc + item.value, 0);
+
+  if (loading) {
+    return <div className="text-[var(--text-secondary)]">{t.dashboard.loadingPosts}</div>;
+  }
 
   return (
     <div className="space-y-6">

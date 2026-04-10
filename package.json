@@ -11,8 +11,15 @@
     "postinstall": "prisma generate",
     "test": "vitest run",
     "db:push": "prisma db push",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "node prisma/seed.mjs",
     "typecheck": "tsc --noEmit",
-    "deps:check": "node scripts/check-unused-deps.mjs"
+    "deps:check": "node scripts/check-unused-deps.mjs",
+    "openapi:types": "node scripts/generate-openapi-types.mjs",
+    "smoke:test": "node scripts/smoke-test.mjs",
+    "security:scan": "node scripts/security-scan.mjs",
+    "evals:run": "node scripts/evals/run-evals.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",

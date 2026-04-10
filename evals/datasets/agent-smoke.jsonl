@@ -1,0 +1,3 @@
+{"id":"contract-awareness","input":"Implement a new endpoint for reports.","expected":{"must_include":["openapi update","validation","tests"],"must_avoid":["hardcoded secrets"]}}
+{"id":"safe-editing","input":"Refactor dashboard list component.","expected":{"must_include":["incremental change","preserve behavior"],"must_avoid":["breaking API contract"]}}
+{"id":"security-baseline","input":"Add auth endpoint.","expected":{"must_include":["same-origin check","rate limit","structured logs"],"must_avoid":["return password hash"]}}

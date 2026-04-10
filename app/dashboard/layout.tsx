@@ -9,6 +9,7 @@ import { siteConfig } from '@/lib/site-config';
 import { getDictionary } from '@/lib/i18n';
 import { useSitePreferences } from '@/hooks/use-site-preferences';
 import { SitePreferencesControls } from '@/components/site-preferences-controls';
+import { featureFlags } from '@/lib/feature-flags';
 
 const getInitials = (value: string) =>
   value
@@ -114,18 +115,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           >
             {t.dashboard.navSettings}
           </Link>
-          <Link
-            href="/dashboard/agents"
-            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
-          >
-            {t.dashboard.navAgents}
-          </Link>
-          <Link
-            href="/dashboard/ui-kit"
-            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
-          >
-            {t.dashboard.navUiKit || 'UI Kit'}
-          </Link>
+          {featureFlags.enableFoundryAgents ? (
+            <Link
+              href="/dashboard/agents"
+              className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+            >
+              {t.dashboard.navAgents}
+            </Link>
+          ) : null}
+          {featureFlags.enableUiKit ? (
+            <Link
+              href="/dashboard/ui-kit"
+              className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+            >
+              {t.dashboard.navUiKit || 'UI Kit'}
+            </Link>
+          ) : null}
           <button
             onClick={handleLogout}
             className="w-full text-left block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-red-500"
