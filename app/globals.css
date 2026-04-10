@@ -1,1 +1,91 @@
 @import "tailwindcss";
+
+:root {
+  --background: #f7f8ff;
+  --surface: #ffffff;
+  --surface-muted: #eef1ff;
+  --text-primary: #111633;
+  --text-secondary: #45507a;
+  --border-color: #d8defb;
+  --accent: #3347ff;
+  --accent-strong: #1f31cd;
+  --highlight: #ff7f50;
+}
+
+:root[data-theme='dark'] {
+  --background: #0a1028;
+  --surface: #111a3b;
+  --surface-muted: #1a2754;
+  --text-primary: #f2f4ff;
+  --text-secondary: #b7c0ec;
+  --border-color: #2f3a6d;
+  --accent: #7ea2ff;
+  --accent-strong: #4f79f0;
+  --highlight: #ffd166;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-space-grotesk), "Segoe UI", sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+.landing-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border-color) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border-color) 60%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.float-slow {
+  animation: float-slow 9s ease-in-out infinite;
+}
+
+.float-delayed {
+  animation: float-delayed 11s ease-in-out infinite;
+}
+
+.fade-rise {
+  animation: fade-rise 600ms ease-out both;
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes float-delayed {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

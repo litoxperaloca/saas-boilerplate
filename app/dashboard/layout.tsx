@@ -4,10 +4,26 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useStore } from '@/store/useStore';
 import Link from 'next/link';
+import Image from 'next/image';
+import { siteConfig } from '@/lib/site-config';
+import { getDictionary } from '@/lib/i18n';
+import { useSitePreferences } from '@/hooks/use-site-preferences';
+import { SitePreferencesControls } from '@/components/site-preferences-controls';
+
+const getInitials = (value: string) =>
+  value
+    .split(' ')
+    .map((chunk) => chunk.trim()[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, setUser, isLoading, setIsLoading } = useStore();
   const router = useRouter();
+  const { locale } = useSitePreferences();
+  const t = getDictionary(locale);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -19,7 +35,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         } else {
           router.push('/login');
         }
-      } catch (error) {
+      } catch {
         router.push('/login');
       } finally {
         setIsLoading(false);
@@ -40,48 +56,104 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[var(--background)] text-[var(--text-primary)]">
+        {t.common.loading}
+      </div>
+    );
   }
 
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
-      {/* Sidebar */}
-      <div className="w-64 bg-white shadow-md">
-        <div className="p-4 border-b">
-          <h2 className="text-xl font-bold text-indigo-600">SaaS App</h2>
+    <div className="min-h-screen flex bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-300">
+      <div className="w-64 border-r border-[var(--border-color)] bg-[var(--surface)] shadow-md">
+        <div className="p-4 border-b border-[var(--border-color)]">
+          <div className="flex items-center gap-3">
+            {siteConfig.logoUrl ? (
+              <Image
+                src={siteConfig.logoUrl}
+                alt={`${siteConfig.name} logo`}
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-lg border border-[var(--border-color)] object-cover"
+              />
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold text-white">
+                {getInitials(siteConfig.name)}
+              </div>
+            )}
+            <div>
+              <h2 className="text-base font-bold text-[var(--accent)]">{siteConfig.name}</h2>
+              <p className="text-xs text-[var(--text-secondary)]">{siteConfig.slogan}</p>
+            </div>
+          </div>
         </div>
         <nav className="p-4 space-y-2">
-          <Link href="/dashboard" className="block px-4 py-2 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md">
-            Dashboard
+          <Link
+            href="/dashboard"
+            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            {t.dashboard.navDashboard}
           </Link>
-          <Link href="/dashboard/posts/create" className="block px-4 py-2 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md">
-            Create Post
+          <Link
+            href="/dashboard/posts/create"
+            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            {t.dashboard.navCreatePost}
           </Link>
-          <Link href="/dashboard/profile" className="block px-4 py-2 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md">
-            Profile
+          <Link
+            href="/dashboard/profile"
+            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            {t.dashboard.navProfile}
           </Link>
-          <Link href="/dashboard/settings" className="block px-4 py-2 text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-md">
-            Settings
+          <Link
+            href="/dashboard/settings"
+            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            {t.dashboard.navSettings}
           </Link>
-          <button onClick={handleLogout} className="w-full text-left block px-4 py-2 text-gray-700 hover:bg-red-50 hover:text-red-600 rounded-md">
-            Logout
+          <Link
+            href="/dashboard/agents"
+            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            {t.dashboard.navAgents}
+          </Link>
+          <Link
+            href="/dashboard/ui-kit"
+            className="block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]"
+          >
+            {t.dashboard.navUiKit || 'UI Kit'}
+          </Link>
+          <button
+            onClick={handleLogout}
+            className="w-full text-left block rounded-md px-4 py-2 text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-red-500"
+          >
+            {t.common.logout}
           </button>
         </nav>
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="bg-white shadow-sm">
-          <div className="px-4 py-4 flex justify-between items-center">
-            <h1 className="text-xl font-semibold text-gray-800">Welcome, {user.name}</h1>
-            <div className="text-sm text-gray-500">Role: {user.role}</div>
+        <header className="border-b border-[var(--border-color)] bg-[var(--surface)]">
+          <div className="px-4 py-4 flex flex-wrap gap-3 justify-between items-center">
+            <div>
+              <h1 className="text-xl font-semibold text-[var(--text-primary)]">
+                {t.dashboard.welcome}, {user.name || user.email}
+              </h1>
+              <div className="text-sm text-[var(--text-secondary)]">
+                {t.dashboard.role}: {user.role}
+              </div>
+            </div>
+            <SitePreferencesControls
+              compact
+              languageLabel={t.common.language}
+              themeLabel={t.common.theme}
+            />
           </div>
         </header>
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-[var(--background)] p-6">
           {children}
         </main>
       </div>

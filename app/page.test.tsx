@@ -1,11 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import Home from './page';
+import { siteConfig } from '@/lib/site-config';
 
 describe('Home Page', () => {
-  it('renders the main heading', () => {
+  it('renders site branding', () => {
     render(<Home />);
-    const heading = screen.getByText(/The ultimate starting point/i);
-    expect(heading).toBeInTheDocument();
+    expect(screen.getAllByText(siteConfig.name).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(siteConfig.slogan).length).toBeGreaterThan(0);
   });
 });

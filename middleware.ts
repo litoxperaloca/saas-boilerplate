@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { updateSession, getSession } from '@/lib/auth';
 
 const protectedRoutes = ['/dashboard'];
 const publicRoutes = ['/login', '/register', '/'];
@@ -9,22 +8,21 @@ export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const isProtectedRoute = protectedRoutes.some((route) => path.startsWith(route));
   const isPublicRoute = publicRoutes.includes(path);
+  const hasSession = Boolean(request.cookies.get('session')?.value);
 
-  const session = await getSession();
-
-  if (isProtectedRoute && !session) {
+  if (isProtectedRoute && !hasSession) {
     return NextResponse.redirect(new URL('/login', request.nextUrl));
   }
 
   if (
     isPublicRoute &&
-    session &&
+    hasSession &&
     !request.nextUrl.pathname.startsWith('/dashboard')
   ) {
     return NextResponse.redirect(new URL('/dashboard', request.nextUrl));
   }
 
-  return await updateSession(request);
+  return NextResponse.next();
 }
 
 export const config = {

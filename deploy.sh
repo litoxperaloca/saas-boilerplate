@@ -1,25 +1,10 @@
-#!/bin/bash
-# Example deploy script for Azure Container Apps
-# Requires Azure CLI to be installed and authenticated
+#!/usr/bin/env bash
 
-RESOURCE_GROUP="my-saas-rg"
-ENVIRONMENT="my-saas-env"
-APP_NAME="saas-boilerplate"
-LOCATION="eastus"
-REGISTRY_NAME="mysaasregistry"
+set -euo pipefail
 
-echo "Building Docker image..."
-az acr build --registry $REGISTRY_NAME --image $APP_NAME:latest .
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 
-echo "Deploying to Azure Container Apps..."
-az containerapp up \
-  --name $APP_NAME \
-  --resource-group $RESOURCE_GROUP \
-  --location $LOCATION \
-  --environment $ENVIRONMENT \
-  --image $REGISTRY_NAME.azurecr.io/$APP_NAME:latest \
-  --target-port 3000 \
-  --ingress external \
-  --query properties.configuration.ingress.fqdn
+echo "This wrapper delegates to scripts/ops/deploy-all.sh"
+echo "Tip: set variables in .env.local (see .env.example) before running."
 
-echo "Deployment complete!"
+bash "$SCRIPT_DIR/scripts/ops/deploy-all.sh" "$@"

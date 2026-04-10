@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { getDictionary } from '@/lib/i18n';
+import { useSitePreferences } from '@/hooks/use-site-preferences';
+import { Badge, Button, Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui';
 
 interface Post {
   id: string;
@@ -19,6 +22,8 @@ export default function PostDetail() {
   const [loading, setLoading] = useState(true);
   const params = useParams();
   const router = useRouter();
+  const { locale } = useSitePreferences();
+  const t = getDictionary(locale);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -42,33 +47,31 @@ export default function PostDetail() {
     }
   }, [params.id, router]);
 
-  if (loading) {
-    return <div>Loading post...</div>;
-  }
-
-  if (!post) {
-    return <div>Post not found</div>;
-  }
+  if (loading) return <div className="text-[var(--text-secondary)]">{t.dashboard.loadingPost}</div>;
+  if (!post) return <div className="text-[var(--text-secondary)]">{t.dashboard.postNotFound}</div>;
 
   return (
-    <div className="bg-white shadow overflow-hidden sm:rounded-lg">
-      <div className="px-4 py-5 sm:px-6">
-        <h3 className="text-lg leading-6 font-medium text-gray-900">{post.title}</h3>
-        <p className="mt-1 max-w-2xl text-sm text-gray-500">
-          By {post.author.name || post.author.email} on {new Date(post.createdAt).toLocaleDateString()}
-        </p>
-      </div>
-      <div className="border-t border-gray-200 px-4 py-5 sm:p-6">
-        <div className="whitespace-pre-wrap text-gray-700">{post.content}</div>
-      </div>
-      <div className="bg-gray-50 px-4 py-4 sm:px-6 flex justify-end">
-        <button
-          onClick={() => router.back()}
-          className="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-        >
-          Back
-        </button>
-      </div>
-    </div>
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <CardTitle>{post.title}</CardTitle>
+            <p className="mt-1 max-w-2xl text-sm text-[var(--text-secondary)]">
+              {t.dashboard.by} {post.author.name || post.author.email} on{' '}
+              {new Date(post.createdAt).toLocaleDateString(locale)}
+            </p>
+          </div>
+          <Badge variant="success">{t.dashboard.published}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="whitespace-pre-wrap text-[var(--text-primary)]">{post.content}</div>
+      </CardContent>
+      <CardFooter className="justify-end bg-[var(--surface-muted)]">
+        <Button variant="outline" onClick={() => router.back()}>
+          {t.common.back}
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

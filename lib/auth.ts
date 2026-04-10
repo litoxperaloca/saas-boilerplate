@@ -1,11 +1,23 @@
-import { SignJWT, jwtVerify } from 'jose';
+import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
-const secretKey = process.env.JWT_SECRET || 'super-secret-key-change-in-production';
+const secretKey = process.env.JWT_SECRET || 'dev-only-secret-change-me';
 const key = new TextEncoder().encode(secretKey);
 
-export async function encrypt(payload: any) {
+export interface SessionPayload extends JWTPayload {
+  id: string;
+  email: string;
+  role: string;
+  tenantId: string;
+  expires?: Date | string | number;
+  iat?: number;
+  exp?: number;
+}
+
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24;
+
+export async function encrypt(payload: SessionPayload) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -13,11 +25,19 @@ export async function encrypt(payload: any) {
     .sign(key);
 }
 
-export async function decrypt(input: string): Promise<any> {
+export async function decrypt(input: string): Promise<SessionPayload> {
   const { payload } = await jwtVerify(input, key, {
     algorithms: ['HS256'],
   });
-  return payload;
+  if (
+    typeof payload.id !== 'string' ||
+    typeof payload.email !== 'string' ||
+    typeof payload.role !== 'string' ||
+    typeof payload.tenantId !== 'string'
+  ) {
+    throw new Error('Invalid session payload');
+  }
+  return payload as SessionPayload;
 }
 
 export async function getSession() {
@@ -33,7 +53,7 @@ export async function getSession() {
 
 export async function updateSession(request: NextRequest) {
   const session = request.cookies.get('session')?.value;
-  if (!session) return;
+  if (!session) return NextResponse.next();
 
   try {
     const parsed = await decrypt(session);
@@ -43,10 +63,14 @@ export async function updateSession(request: NextRequest) {
       name: 'session',
       value: await encrypt(parsed),
       httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SECONDS,
       expires: parsed.expires,
     });
     return res;
-  } catch (error) {
+  } catch {
     return NextResponse.next();
   }
 }
