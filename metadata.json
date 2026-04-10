@@ -1,0 +1,5 @@
+{
+  "name": "SaaS Boilerplate",
+  "description": "Multi-tenant SaaS boilerplate with Next.js, Prisma, Zustand, Tailwind, and JWT Auth.",
+  "requestFramePermissions": []
+}
