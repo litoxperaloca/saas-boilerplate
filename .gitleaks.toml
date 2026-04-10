@@ -1,0 +1,6 @@
+[allowlist]
+description = "Allow template placeholder examples in docs and env samples."
+paths = [
+  '''\.env\.example$''',
+  '''docs/.*'''
+]

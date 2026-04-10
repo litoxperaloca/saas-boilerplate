@@ -1,0 +1,455 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SaaS Boilerplate API",
+    "version": "1.0.0",
+    "description": "API contract for auth, posts, and Foundry endpoints."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Login user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Register tenant admin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["auth"],
+        "summary": "Current session user",
+        "responses": {
+          "200": {
+            "description": "User payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Logout",
+        "responses": {
+          "200": {
+            "description": "Logout status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" }
+                  },
+                  "required": ["success"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/posts": {
+      "get": {
+        "tags": ["posts"],
+        "summary": "List tenant posts",
+        "responses": {
+          "200": {
+            "description": "Posts list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["posts"],
+        "summary": "Create tenant post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePostRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Post created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          }
+        }
+      }
+    },
+    "/api/posts/{id}": {
+      "get": {
+        "tags": ["posts"],
+        "summary": "Get post by id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Post payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/foundry/deployments": {
+      "get": {
+        "tags": ["foundry"],
+        "summary": "List Foundry deployments",
+        "responses": {
+          "200": {
+            "description": "Deployments list"
+          }
+        }
+      }
+    },
+    "/api/foundry/agents": {
+      "get": {
+        "tags": ["foundry"],
+        "summary": "List Foundry agents",
+        "responses": {
+          "200": {
+            "description": "Agents list"
+          }
+        }
+      }
+    },
+    "/api/foundry/chat": {
+      "post": {
+        "tags": ["foundry"],
+        "summary": "Send chat message to agent/deployment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundryChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Foundry chat response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundryChatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          }
+        }
+      }
+    },
+    "/api/foundry/logs": {
+      "get": {
+        "tags": ["foundry"],
+        "summary": "Query agent logs",
+        "parameters": [
+          {
+            "name": "agentId",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 500 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "deployment",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logs payload"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "InvalidRequest": {
+        "description": "Invalid request payload",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/InvalidRequestResponse"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "InvalidRequestResponse": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            }
+          }
+        },
+        "required": ["error"]
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "message": { "type": "string" }
+        },
+        "required": ["path", "message"]
+      },
+      "AuthUser": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "name": { "type": ["string", "null"] },
+          "role": { "type": "string" },
+          "tenantId": { "type": "string" }
+        },
+        "required": ["id", "email", "role", "tenantId"]
+      },
+      "AuthUserResponse": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/AuthUser" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["user"]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 8 }
+        },
+        "required": ["email", "password"]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "minLength": 8 },
+          "name": { "type": "string" },
+          "tenantName": { "type": "string", "minLength": 2 }
+        },
+        "required": ["email", "password", "tenantName"]
+      },
+      "PostAuthor": {
+        "type": "object",
+        "properties": {
+          "name": { "type": ["string", "null"] },
+          "email": { "type": "string", "format": "email" }
+        },
+        "required": ["email"]
+      },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "author": { "$ref": "#/components/schemas/PostAuthor" }
+        },
+        "required": ["id", "title", "content", "createdAt"]
+      },
+      "CreatePostRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "minLength": 2 },
+          "content": { "type": "string", "minLength": 2 }
+        },
+        "required": ["title", "content"]
+      },
+      "PostResponse": {
+        "type": "object",
+        "properties": {
+          "post": { "$ref": "#/components/schemas/Post" }
+        },
+        "required": ["post"]
+      },
+      "PostListResponse": {
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Post" }
+          }
+        },
+        "required": ["posts"]
+      },
+      "FoundryChatMessage": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["system", "user", "assistant", "tool"]
+          },
+          "content": { "type": "string" }
+        },
+        "required": ["role", "content"]
+      },
+      "FoundryChatRequest": {
+        "type": "object",
+        "properties": {
+          "agentId": { "type": "string" },
+          "deployment": { "type": "string" },
+          "messages": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FoundryChatMessage" },
+            "minItems": 1
+          },
+          "temperature": { "type": "number", "minimum": 0, "maximum": 2 },
+          "maxTokens": { "type": "integer", "minimum": 1, "maximum": 32768 },
+          "topP": { "type": "number", "minimum": 0, "maximum": 1 }
+        },
+        "required": ["messages"]
+      },
+      "FoundryUsage": {
+        "type": "object",
+        "properties": {
+          "promptTokens": { "type": "number" },
+          "completionTokens": { "type": "number" },
+          "totalTokens": { "type": "number" }
+        },
+        "required": ["promptTokens", "completionTokens", "totalTokens"]
+      },
+      "FoundryChatResponse": {
+        "type": "object",
+        "properties": {
+          "deployment": { "type": "string" },
+          "message": { "type": "string" },
+          "usage": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/FoundryUsage" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["deployment", "message"]
+      }
+    }
+  }
+}

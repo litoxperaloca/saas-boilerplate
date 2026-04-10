@@ -41,5 +41,32 @@ jobs:
       - name: Check Dependencies
         run: npm run deps:check
 
+      - name: OpenAPI Types Up To Date
+        run: |
+          npm run openapi:types
+          git diff --exit-code -- types/openapi.ts
+
+      - name: Security Scan (Local Rules)
+        run: npm run security:scan
+
+      - name: Dependency Audit
+        run: npm audit --audit-level=high
+
+      - name: Prompt/Evals
+        run: npm run evals:run
+
       - name: Build
         run: npm run build
+
+      - name: Smoke Test (Runtime)
+        run: |
+          npm run start &
+          APP_PID=$!
+          for i in {1..30}; do
+            if curl -sSf http://127.0.0.1:3000 > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          npm run smoke:test
+          kill $APP_PID || true

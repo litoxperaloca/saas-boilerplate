@@ -1,29 +1,72 @@
-import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import { encrypt } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { validateLoginBody } from '@/lib/api/schemas';
+import { createRequestContext, jsonWithContext, logError, logInfo } from '@/lib/observability';
+import { getClientIdentifier, checkRateLimit } from '@/lib/security/rate-limit';
+import { isSameOriginRequest, sameOriginErrorResponse } from '@/lib/security/request-guards';
+import { applyCors, buildPreflightResponse } from '@/lib/security/cors';
+
+export async function OPTIONS(request: Request) {
+  return buildPreflightResponse(request);
+}
 
 export async function POST(request: Request) {
+  const context = createRequestContext(request, '/api/auth/login');
   try {
-    const { email, password } = await request.json();
-
-    if (!email || !password) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!isSameOriginRequest(request)) {
+      return applyCors(request, sameOriginErrorResponse());
     }
+
+    const clientId = getClientIdentifier(request);
+    const rate = checkRateLimit(`auth:login:${clientId}`, {
+      max: 20,
+      windowMs: 60_000,
+    });
+    if (!rate.ok) {
+      return applyCors(
+        request,
+        jsonWithContext(
+          context,
+          { error: 'Rate limit exceeded', resetAt: rate.resetAt },
+          { status: 429 },
+        ),
+      );
+    }
+
+    const body = await request.json();
+    const validation = validateLoginBody(body);
+    if (!validation.success) {
+      return applyCors(
+        request,
+        jsonWithContext(
+          context,
+          { error: 'Invalid request', issues: validation.issues },
+          { status: 400 },
+        ),
+      );
+    }
+    const { email, password } = validation.data;
 
     const user = await prisma.user.findUnique({
       where: { email },
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+      return applyCors(
+        request,
+        jsonWithContext(context, { error: 'Invalid credentials' }, { status: 401 }),
+      );
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
-      return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+      return applyCors(
+        request,
+        jsonWithContext(context, { error: 'Invalid credentials' }, { status: 401 }),
+      );
     }
 
     const sessionData = {
@@ -43,9 +86,28 @@ export async function POST(request: Request) {
       path: '/',
     });
 
-    return NextResponse.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, tenantId: user.tenantId } });
+    logInfo(context, 'User login successful', {
+      userId: user.id,
+      tenantId: user.tenantId,
+    });
+
+    return applyCors(
+      request,
+      jsonWithContext(context, {
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          tenantId: user.tenantId,
+        },
+      }),
+    );
   } catch (error: any) {
-    console.error('Login error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    logError(context, 'Login error', error);
+    return applyCors(
+      request,
+      jsonWithContext(context, { error: 'Internal server error' }, { status: 500 }),
+    );
   }
 }

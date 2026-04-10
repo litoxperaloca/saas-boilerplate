@@ -1,20 +1,31 @@
-import { NextResponse } from 'next/server';
 import { listAgentLogs } from '@/lib/foundry/agent-runtime-store';
 import {
   getFoundryLogsProvider,
   queryAppInsightsAgentLogs,
 } from '@/lib/foundry/azure-monitor-logs-service';
+import { validateFoundryLogsQuery } from '@/lib/api/schemas';
+import { createRequestContext, jsonWithContext, logError, logInfo } from '@/lib/observability';
+import { applyCors, buildPreflightResponse } from '@/lib/security/cors';
+
+export async function OPTIONS(request: Request) {
+  return buildPreflightResponse(request);
+}
 
 export async function GET(request: Request) {
+  const context = createRequestContext(request, '/api/foundry/logs');
   const { searchParams } = new URL(request.url);
-  const agentId = searchParams.get('agentId');
-  const limit = Number(searchParams.get('limit') || '100');
-  const offset = searchParams.get('offset') || undefined;
-  const deployment = searchParams.get('deployment') || undefined;
-
-  if (!agentId) {
-    return NextResponse.json({ error: 'agentId is required' }, { status: 400 });
+  const validation = validateFoundryLogsQuery(searchParams);
+  if (!validation.success) {
+    return applyCors(
+      request,
+      jsonWithContext(
+        context,
+        { error: 'Invalid request', issues: validation.issues },
+        { status: 400 },
+      ),
+    );
   }
+  const { agentId, limit, offset, deployment } = validation.data;
 
   const safeLimit = Number.isFinite(limit) ? limit : 100;
   const provider = getFoundryLogsProvider();
@@ -43,20 +54,34 @@ export async function GET(request: Request) {
       })
       .slice(0, safeLimit);
 
-    return NextResponse.json({
-      agentId,
+    logInfo(context, 'Agent logs queried', {
       provider,
-      logs,
+      agentId,
       count: logs.length,
-      runtimeCount: runtimeLogs.length,
-      appInsightsCount: appInsightsLogs.length,
     });
+
+    return applyCors(
+      request,
+      jsonWithContext(context, {
+        agentId,
+        provider,
+        logs,
+        count: logs.length,
+        runtimeCount: runtimeLogs.length,
+        appInsightsCount: appInsightsLogs.length,
+      }),
+    );
   } catch (error: any) {
-    return NextResponse.json(
-      {
-        error: error?.message || 'Failed to query agent logs',
-      },
-      { status: 500 },
+    logError(context, 'Failed to query agent logs', error, { agentId });
+    return applyCors(
+      request,
+      jsonWithContext(
+        context,
+        {
+          error: error?.message || 'Failed to query agent logs',
+        },
+        { status: 500 },
+      ),
     );
   }
 }

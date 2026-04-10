@@ -1,12 +1,18 @@
-import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { createRequestContext, jsonWithContext, logError } from '@/lib/observability';
+import { applyCors, buildPreflightResponse } from '@/lib/security/cors';
 
-export async function GET() {
+export async function OPTIONS(request: Request) {
+  return buildPreflightResponse(request);
+}
+
+export async function GET(request: Request) {
+  const context = createRequestContext(request, '/api/auth/me');
   try {
     const session = await getSession();
     if (!session) {
-      return NextResponse.json({ user: null }, { status: 401 });
+      return applyCors(request, jsonWithContext(context, { user: null }, { status: 401 }));
     }
 
     const user = await prisma.user.findUnique({
@@ -14,8 +20,9 @@ export async function GET() {
       select: { id: true, email: true, name: true, role: true, tenantId: true },
     });
 
-    return NextResponse.json({ user });
+    return applyCors(request, jsonWithContext(context, { user }));
   } catch (error) {
-    return NextResponse.json({ user: null }, { status: 500 });
+    logError(context, 'Failed to resolve current user', error);
+    return applyCors(request, jsonWithContext(context, { user: null }, { status: 500 }));
   }
 }
