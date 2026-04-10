@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "clean": "next clean",
     "postinstall": "prisma generate",
-    "test": "vitest",
+    "test": "vitest run",
     "db:push": "prisma db push"
   },
   "dependencies": {
