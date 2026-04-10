@@ -2,12 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getDictionary } from '@/lib/i18n';
+import { useSitePreferences } from '@/hooks/use-site-preferences';
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Textarea } from '@/components/ui';
 
 export default function CreatePost() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { locale } = useSitePreferences();
+  const t = getDictionary(locale);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -23,63 +28,57 @@ export default function CreatePost() {
       if (res.ok) {
         router.push('/dashboard');
       } else {
-        alert('Failed to create post');
+        alert(t.dashboard.failedCreatePost);
       }
     } catch (error) {
       console.error(error);
-      alert('An error occurred');
+      alert(t.dashboard.genericError);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-2xl mx-auto bg-white p-8 rounded-md shadow">
-      <h2 className="text-2xl font-bold mb-6 text-gray-900">Create New Post</h2>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700">
-            Title
-          </label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          />
-        </div>
-        <div>
-          <label htmlFor="content" className="block text-sm font-medium text-gray-700">
-            Content
-          </label>
-          <textarea
-            id="content"
-            rows={5}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            required
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-          />
-        </div>
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => router.back()}
-            className="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-3"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-          >
-            {loading ? 'Saving...' : 'Save Post'}
-          </button>
-        </div>
-      </form>
-    </div>
+    <Card className="mx-auto max-w-2xl">
+      <CardHeader>
+        <CardTitle>{t.dashboard.createPostTitle}</CardTitle>
+        <CardDescription>Reusable editor form with shared input primitives.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="title" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
+              {t.dashboard.titleLabel}
+            </label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label htmlFor="content" className="mb-1 block text-sm font-medium text-[var(--text-secondary)]">
+              {t.dashboard.contentLabel}
+            </label>
+            <Textarea
+              id="content"
+              rows={6}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              required
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="secondary" onClick={() => router.back()}>
+              {t.common.cancel}
+            </Button>
+            <Button type="submit" loading={loading}>
+              {loading ? t.dashboard.saving : t.dashboard.savePost}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
